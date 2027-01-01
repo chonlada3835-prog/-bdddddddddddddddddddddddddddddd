@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>การ์ดอวยพร — LongX</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+    <main class="page">
+      <article class="card-shell">
+        <span class="badge">Birthday Card</span>
+        <h1>ถึง LongX</h1>
+        <p class="subtitle">ขอให้ปีนี้เป็นปีที่ดี สุขภาพแข็งแรง และยิ้มได้ง่าย ๆ ทุกวัน</p>
+
+        <section class="gallery" aria-label="รูปความทรงจำ">
+          <figure>
+            <img src="./images/photo1.webp" alt="ความทรงจำที่ 1" />
+            <figcaption>โมเมนต์ที่ 1</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/photo2.webp" alt="ความทรงจำที่ 2" />
+            <figcaption>โมเมนต์ที่ 2</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/photo3.webp" alt="ความทรงจำที่ 3" />
+            <figcaption>โมเมนต์ที่ 3</figcaption>
+          </figure>
+        </section>
+
+        <section class="letter" id="letterBox">
+          <p class="letter-title">ข้อความอวยพร</p>
+          <p>
+            เขียนข้อความอวยพรจริงของคุณลงตรงนี้ได้เลย จะแก้ให้ยาวขึ้นหรือใส่วันที่ก็ได้
+          </p>
+          <p class="letter-sign">— จากคนที่นึกถึงเสมอ</p>
+        </section>
+
+        <div class="actions">
+          <a class="btn btn-secondary" href="./index.html">กลับหน้าแรก</a>
+          <button class="btn" id="celebrateBtn" type="button">โปรย Confetti อีกครั้ง</button>
+        </div>
+      </article>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

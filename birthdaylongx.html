@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIY Card Studio — Happy Birthday LongX</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Itim&family=Kanit:wght@400;500;600&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Kanit', 'Inter', sans-serif;
+      background: #cfe7ff;
+      color: #780101;
+      overflow-x: hidden;
+    }
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      color: rgba(120, 1, 1, 0.22);
+      animation: twinkle 3.2s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.15); }
+    }
+    .paper-navy { background: linear-gradient(145deg, #1a2d5e 0%, #101d42 100%); color: #f8fafc; }
+    .paper-midnight { background-color: #0f1b3d; color: #f8fafc; }
+    .paper-sky { background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%); color: #0f172a; }
+    .paper-white-navy-dots {
+      background-color: #fdfefe;
+      background-image: radial-gradient(rgba(120, 1, 1, 0.16) 2px, transparent 2px);
+      background-size: 26px 26px;
+      color: #780101;
+      border: 1.5px solid rgba(120, 1, 1, 0.22);
+    }
+    .paper-navy-oval {
+      background-color: #780101;
+      background-image: radial-gradient(ellipse 68% 72% at 50% 50%, #cfe7ff 62%, transparent 63%);
+      color: #780101;
+    }
+    .tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 112px;
+      height: 26px;
+      border-radius: 3px;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .tape-star {
+      background: repeating-linear-gradient(-45deg, #cfe7ff, #cfe7ff 8px, #9dc7ef 8px, #9dc7ef 16px);
+    }
+    .sticker-node {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      font-size: 38px;
+      padding: 4px;
+      z-index: 20;
+    }
+    .sticker-node img {
+      max-width: 96px;
+      max-height: 96px;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+      border-radius: 8px;
+    }
+    .sticker-node.selected { outline: 2px dashed #780101; }
+    .font-mali { font-family: 'Mali', cursive; }
+    .font-itim { font-family: 'Itim', cursive; }
+    .font-kanit { font-family: 'Kanit', sans-serif; }
+    .font-mitr { font-family: 'Mitr', sans-serif; }
+    .glass-panel {
+      background: #ffffff;
+      border: 1.5px solid rgba(120, 1, 1, 0.22);
+      box-shadow: 0 12px 32px rgba(120, 1, 1, 0.1);
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="stars" id="starsLayer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 py-8 md:py-10">
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#780101] text-[#cfe7ff] text-xs font-medium mb-3">
+        <span>✨</span>
+        <span>DIY Card Studio</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-[#780101]">สตูดิโอแต่งการ์ดอวยพร</h1>
+      <p class="text-[#5a1212] text-sm md:text-base mt-2">
+        ออกแบบการ์ดให้ LongX แล้วกดส่งขึ้นบอร์ดหรือดาวน์โหลด PNG
+      </p>
+      <div class="mt-3">
+        <a href="./index.html" class="inline-flex items-center gap-1.5 text-xs font-medium underline text-[#780101]">
+          ← กลับไปหน้าบอร์ดหลัก
+        </a>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-6 glass-panel rounded-3xl p-5 md:p-6">
+        <div class="border border-dashed border-[#780101]/40 rounded-2xl p-5 flex items-center justify-center bg-[#eaf4ff]">
+          <div id="cardCanvas" class="paper-white-navy-dots font-mali relative w-full max-w-[420px] min-h-[300px] rounded-2xl p-7 shadow-xl flex flex-col justify-between">
+            <div id="washiTape" class="tape tape-star"></div>
+            <div class="text-center text-xs tracking-wider uppercase opacity-80 pt-2">🎂 Happy Birthday ★ LongX</div>
+            <div id="cardMessage" class="my-6 px-3 py-2 text-center leading-relaxed break-words whitespace-pre-wrap text-[19px] relative z-10">
+              สุขสันต์วันเกิดนะ LongX! ขอให้ปีนี้เป็นปีที่ดี มีแต่เรื่องน่าภูมิใจ สุขภาพแข็งแรง และมีรอยยิ้มเยอะๆ ในทุกวันเลย ✨
+            </div>
+            <div id="cardSender" class="text-center text-sm opacity-90 pb-1">— จาก เพื่อนของคุณ</div>
+            <div id="stickerLayer" class="absolute inset-0 overflow-hidden rounded-2xl"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+          <button id="rotateBtn" type="button" class="px-3 py-1.5 rounded-full text-xs bg-[#eaf4ff] border border-[#780101]/30">↻ หมุน</button>
+          <button id="scaleUpBtn" type="button" class="px-3 py-1.5 rounded-full text-xs bg-[#eaf4ff] border border-[#780101]/30">+ ขยาย</button>
+          <button id="scaleDownBtn" type="button" class="px-3 py-1.5 rounded-full text-xs bg-[#eaf4ff] border border-[#780101]/30">− ย่อ</button>
+          <button id="deleteStickerBtn" type="button" class="px-3 py-1.5 rounded-full text-xs bg-white border border-[#780101]/40">× ลบชิ้นนี้</button>
+          <button id="clearStickersBtn" type="button" class="px-3 py-1.5 rounded-full text-xs bg-white border border-[#780101]/40">ล้างสติ๊กเกอร์</button>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-[#780101]/15">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium">เลือกสติ๊กเกอร์</span>
+            <label for="uploadStickerInput" class="cursor-pointer px-3 py-1 rounded-full bg-[#780101] text-[#cfe7ff] text-xs font-medium">
+              + เพิ่มรูปของคุณ
+            </label>
+            <input id="uploadStickerInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="stickerPalette" class="flex flex-wrap gap-2 justify-center"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+          <button id="postBoardBtn" type="button" class="w-full py-3 px-4 rounded-full bg-[#780101] text-[#cfe7ff] font-semibold text-sm">
+            ส่งการ์ดขึ้นบอร์ด ★
+          </button>
+          <button id="downloadPngBtn" type="button" class="w-full py-3 px-4 rounded-full bg-white border-2 border-[#780101] text-[#780101] font-semibold text-sm">
+            ดาวน์โหลดรูป (PNG)
+          </button>
+        </div>
+      </section>
+
+      <section class="lg:col-span-6 glass-panel rounded-3xl p-5 md:p-6 space-y-5">
+        <div>
+          <label for="senderInput" class="block text-sm font-medium mb-1.5">ชื่อผู้ส่ง</label>
+          <input id="senderInput" type="text" maxlength="40" value="เพื่อนของคุณ" class="w-full rounded-xl bg-[#eaf4ff]/60 border border-[#780101]/30 px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="messageInput" class="text-sm font-medium">คำอวยพร</label>
+            <span id="charCount" class="text-xs text-[#5a1212]">103/260</span>
+          </div>
+          <textarea id="messageInput" rows="3" maxlength="260" class="w-full rounded-xl bg-[#eaf4ff]/60 border border-[#780101]/30 px-4 py-2.5 text-sm resize-none">สุขสันต์วันเกิดนะ LongX! ขอให้ปีนี้เป็นปีที่ดี มีแต่เรื่องน่าภูมิใจ สุขภาพแข็งแรง และมีรอยยิ้มเยอะๆ ในทุกวันเลย ✨</textarea>
+        </div>
+        <div>
+          <div class="text-sm font-medium mb-2">ลายกระดาษ</div>
+          <div id="paperOptions" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <div class="text-sm font-medium mb-2">ฟอนต์</div>
+          <div id="fontOptions" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="sizeRange" class="text-sm font-medium">ขนาดอักษร</label>
+            <span id="sizeVal" class="text-xs font-medium">19px</span>
+          </div>
+          <input id="sizeRange" type="range" min="14" max="28" value="19" class="w-full accent-[#780101]" />
+        </div>
+      </section>
+    </main>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-bold mb-4">ตัวอย่างการ์ดที่ส่งแล้ว (<span id="boardCount">2</span>)</h2>
+      <div id="boardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="px-5 py-2.5 rounded-full bg-[#780101] text-[#cfe7ff] text-sm shadow-xl"></div>
+
+  <script>
+    (() => {
+      const API_URL = "https://script.google.com/macros/s/AKfycbxfk3e9BRC1Clt10HAwBqvZyiYwHLZCpWFnmGhaParh38CTC4GYJTtncNfBjDKPPF12Uw/exec";
+
+      const starsLayer = document.getElementById('starsLayer');
+      const glyphs = ['✦', '★', '·'];
+      for (let i = 0; i < 36; i++) {
+        const s = document.createElement('span');
+        s.className = 'star';
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.fontSize = (10 + Math.random() * 12) + 'px';
+        starsLayer.appendChild(s);
+      }
+
+      const papers = [
+        { id: 'paper-white-navy-dots', label: 'ขาวจุด', color: '#780101' },
+        { id: 'paper-navy-oval', label: 'วงรีแดง', color: '#780101' },
+        { id: 'paper-sky', label: 'ฟ้าอ่อน', color: '#0f172a' },
+        { id: 'paper-navy', label: 'กรมท่า', color: '#f8fafc' },
+        { id: 'paper-midnight', label: 'ราตรี', color: '#fde047' }
+      ];
+      const fonts = [
+        { id: 'font-mali', label: 'Mali' },
+        { id: 'font-itim', label: 'Itim' },
+        { id: 'font-kanit', label: 'Kanit' },
+        { id: 'font-mitr', label: 'Mitr' }
+      ];
+      const stickerChoices = ['⭐', '✨', '🎂', '🎉', '🎈', '🌙', '🎁', '💫'];
+
+      const defaults = [
+        { id: 'sample-1', sender: 'BLUE 🌙', message: 'BDX! ดูแลตัวเองดีๆ ✨', paper: 'paper-navy-oval', font: 'font-mali', color: '#780101' },
+        { id: 'sample-2', sender: 'เอิกเอิกเอิก', message: 'ดีงับ ระบบเทสกำลังทดสอบ', paper: 'paper-white-navy-dots', font: 'font-kanit', color: '#780101' }
+      ];
+
+      let boardCards = defaults.slice();
+
+      const state = {
+        paper: 'paper-white-navy-dots',
+        font: 'font-mali',
+        color: '#780101',
+        size: 19,
+        stickers: [],
+        selectedId: null
+      };
+
+      const cardCanvas = document.getElementById('cardCanvas');
+      const cardMessage = document.getElementById('cardMessage');
+      const cardSender = document.getElementById('cardSender');
+      const stickerLayer = document.getElementById('stickerLayer');
+      const senderInput = document.getElementById('senderInput');
+      const messageInput = document.getElementById('messageInput');
+      const charCount = document.getElementById('charCount');
+      const sizeRange = document.getElementById('sizeRange');
+      const sizeVal = document.getElementById('sizeVal');
+      const boardGrid = document.getElementById('boardGrid');
+      const boardCount = document.getElementById('boardCount');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast.t);
+        showToast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function renderCard() {
+        cardCanvas.className = `${state.paper} ${state.font} relative w-full max-w-[420px] min-h-[300px] rounded-2xl p-7 shadow-xl flex flex-col justify-between`;
+        cardCanvas.style.color = state.color;
+        cardMessage.textContent = messageInput.value.trim() || 'เขียนคำอวยพร...';
+        cardMessage.style.fontSize = state.size + 'px';
+        cardSender.textContent = senderInput.value.trim() ? `— จาก ${senderInput.value.trim()}` : '';
+        charCount.textContent = `${messageInput.value.length}/260`;
+        sizeVal.textContent = `${state.size}px`;
+        renderStickers();
+      }
+
+      function renderStickers() {
+        stickerLayer.innerHTML = '';
+        state.stickers.forEach((st) => {
+          const el = document.createElement('div');
+          el.className = 'sticker-node' + (st.id === state.selectedId ? ' selected' : '');
+          if (st.imgSrc) {
+            const img = document.createElement('img');
+            img.src = st.imgSrc;
+            el.appendChild(img);
+          } else {
+            el.textContent = st.emoji;
+          }
+          el.style.left = st.x + 'px';
+          el.style.top = st.y + 'px';
+          el.style.transform = `rotate(${st.rot}deg) scale(${st.scale})`;
+          el.onpointerdown = (e) => {
+            e.stopPropagation();
+            state.selectedId = st.id;
+            renderStickers();
+            const r = stickerLayer.getBoundingClientRect();
+            const ox = e.clientX - (r.left + st.x);
+            const oy = e.clientY - (r.top + st.y);
+            const move = (ev) => {
+              st.x = Math.max(0, Math.min(r.width - 40, ev.clientX - r.left - ox));
+              st.y = Math.max(0, Math.min(r.height - 40, ev.clientY - r.top - oy));
+              renderStickers();
+            };
+            const up = () => {
+              window.removeEventListener('pointermove', move);
+              window.removeEventListener('pointerup', up);
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+          };
+          stickerLayer.appendChild(el);
+        });
+      }
+
+      function renderBoard() {
+        boardCount.textContent = boardCards.length;
+        boardGrid.innerHTML = '';
+        boardCards.forEach((c) => {
+          const box = document.createElement('div');
+          box.className = `${c.paper || 'paper-white-navy-dots'} ${c.font || 'font-mali'} rounded-2xl p-6 min-h-[190px] shadow flex flex-col justify-between`;
+          box.style.color = c.color || '#780101';
+
+          const head = document.createElement('div');
+          head.className = 'text-center text-xs opacity-75';
+          head.textContent = '★ Happy Birthday LongX';
+
+          const body = document.createElement('div');
+          body.className = 'my-4 text-center text-sm whitespace-pre-wrap';
+          body.textContent = c.message || '';
+
+          const from = document.createElement('div');
+          from.className = 'text-center text-xs opacity-85';
+          from.textContent = `— จาก ${c.sender || 'เพื่อนของคุณ'}`;
+
+          box.append(head, body, from);
+          boardGrid.appendChild(box);
+        });
+      }
+
+      async function loadRemoteBoard() {
+        if (!API_URL || API_URL.includes('ใส่_WEB_APP_URL')) return;
+        try {
+          const res = await fetch(API_URL, { cache: 'no-store' });
+          const remote = await res.json();
+          if (Array.isArray(remote) && remote.length) {
+            boardCards = defaults.concat(remote);
+            renderBoard();
+          }
+        } catch (err) {
+          console.error('โหลดบอร์ดไม่สำเร็จ:', err);
+        }
+      }
+
+      const paperBox = document.getElementById('paperOptions');
+      papers.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'py-2 px-3 rounded-xl border border-[#780101]/30 bg-[#eaf4ff] text-xs font-medium';
+        b.textContent = p.label;
+        b.onclick = () => { state.paper = p.id; state.color = p.color; renderCard(); };
+        paperBox.appendChild(b);
+      });
+
+      const fontBox = document.getElementById('fontOptions');
+      fonts.forEach((f) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `py-1.5 px-3 rounded-full border border-[#780101]/30 bg-[#eaf4ff] text-xs ${f.id}`;
+        b.textContent = f.label;
+        b.onclick = () => { state.font = f.id; renderCard(); };
+        fontBox.appendChild(b);
+      });
+
+      const palette = document.getElementById('stickerPalette');
+      stickerChoices.forEach((em) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-10 h-10 rounded-xl bg-[#eaf4ff] border border-[#780101]/25 text-xl';
+        b.textContent = em;
+        b.onclick = () => {
+          const id = 's-' + Date.now() + Math.random();
+          state.stickers.push({ id, emoji: em, x: 120, y: 90, rot: 0, scale: 1 });
+          state.selectedId = id;
+          renderStickers();
+        };
+        palette.appendChild(b);
+      });
+
+      document.getElementById('uploadStickerInput').onchange = (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const id = 's-' + Date.now();
+          state.stickers.push({ id, imgSrc: ev.target.result, x: 110, y: 80, rot: 0, scale: 1 });
+          state.selectedId = id;
+          renderStickers();
+        };
+        reader.readAsDataURL(f);
+      };
+
+      const sel = () => state.stickers.find((s) => s.id === state.selectedId);
+      document.getElementById('rotateBtn').onclick = () => { if (sel()) { sel().rot += 25; renderStickers(); } };
+      document.getElementById('scaleUpBtn').onclick = () => { if (sel()) { sel().scale = Math.min(1.8, sel().scale + 0.15); renderStickers(); } };
+      document.getElementById('scaleDownBtn').onclick = () => { if (sel()) { sel().scale = Math.max(0.5, sel().scale - 0.15); renderStickers(); } };
+      document.getElementById('deleteStickerBtn').onclick = () => {
+        state.stickers = state.stickers.filter((s) => s.id !== state.selectedId);
+        state.selectedId = null;
+        renderStickers();
+      };
+      document.getElementById('clearStickersBtn').onclick = () => { state.stickers = []; state.selectedId = null; renderStickers(); };
+
+      senderInput.oninput = renderCard;
+      messageInput.oninput = renderCard;
+      sizeRange.oninput = () => { state.size = Number(sizeRange.value); renderCard(); };
+
+      document.getElementById('postBoardBtn').onclick = async () => {
+        const msg = messageInput.value.trim();
+        if (!msg) return showToast('กรุณาเขียนคำอวยพรก่อน');
+
+        const btn = document.getElementById('postBoardBtn');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'กำลังส่ง...';
+
+        const payload = {
+          sender: senderInput.value.trim() || 'เพื่อนของคุณ',
+          message: msg,
+          paper: state.paper
+        };
+
+        try {
+          if (API_URL && !API_URL.includes('ใส่_WEB_APP_URL')) {
+            await fetch(API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          }
+          boardCards.unshift({ id: 'card-' + Date.now(), ...payload, font: state.font, color: state.color });
+          renderBoard();
+          if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 60 });
+          showToast('ส่งการ์ดขึ้นบอร์ดแล้ว ★');
+        } catch (err) {
+          showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      };
+
+      document.getElementById('downloadPngBtn').onclick = async () => {
+        state.selectedId = null;
+        renderStickers();
+        const canvas = await html2canvas(cardCanvas, { scale: 2, useCORS: true });
+        const link = document.createElement('a');
+        link.download = `longx-birthday-card-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('ดาวน์โหลด PNG แล้ว');
+      };
+
+      renderCard();
+      renderBoard();
+      loadRemoteBoard();
+    })();
+  </script>
+</body>
+</html>

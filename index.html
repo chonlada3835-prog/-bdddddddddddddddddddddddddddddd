@@ -4,12 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LONGX / 03 JANUARY — VOL. 01 — BIRTHDAY</title>
-  <script src="https://cdn.jsdelivr.net/npm/<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LONGX / 03 JANUARY — VOL. 01 — BIRTHDAY</title>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,7 +42,7 @@
       z-index: 1;
       max-width: 980px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 48px;
     }
     .hero-card {
       position: relative;
@@ -206,21 +200,74 @@
       gap: 18px;
       align-items: start;
     }
+    .polaroid-row-lg {
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
     .polaroid {
       background: #ffffff;
       padding: 10px 10px 26px;
       box-shadow: 0 16px 32px rgba(120, 1, 1, 0.22);
       overflow: hidden;
     }
+    .polaroid-lg {
+      padding: 14px 14px 34px;
+    }
     .polaroid:nth-child(1) { transform: rotate(-1.5deg); }
     .polaroid:nth-child(2) { transform: rotate(0.8deg); }
     .polaroid:nth-child(3) { transform: rotate(1.8deg); }
+    .photo-open-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
     .polaroid img {
       width: 100%;
       aspect-ratio: 4 / 3;
       object-fit: cover;
       display: block;
       background: #CFE7FF;
+    }
+    .polaroid-lg img {
+      aspect-ratio: 16 / 11;
+    }
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(16, 4, 4, 0.86);
+    }
+    .photo-lightbox.open {
+      display: flex;
+    }
+    .photo-lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 0;
+      background: #CFE7FF;
+      color: #780101;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .surprise-box {
       background: #780101;
@@ -337,21 +384,15 @@
     }
     .audio-bar-wrap {
       margin-top: 48px;
+      margin-bottom: 0;
       display: flex;
       justify-content: center;
       width: 100%;
     }
-    .footer-note {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      color: rgba(120, 1, 1, 0.7);
-      text-transform: uppercase;
-    }
     @media (max-width: 720px) {
       .cd-grid { gap: 8px; }
-      .polaroid-row { grid-template-columns: 1fr; }
+      .polaroid-row,
+      .polaroid-row-lg { grid-template-columns: 1fr; }
       .polaroid:nth-child(n) { transform: none; }
     }
   </style>
@@ -415,11 +456,22 @@
     <section class="section-block">
       <div class="section-kicker">02 / MEMORIES</div>
       <h2 class="section-heading">OUR MEMORIES</h2>
-      <p class="memories-sub">พื้นที่สำหรับรูปความทรงจำ — เพิ่มรูปทีหลังได้</p>
-      <div class="polaroid-row">
-        <figure class="polaroid"><img src="./photo1.webp" alt="Memory 1" /></figure>
-        <figure class="polaroid"><img src="./photo2.webp" alt="Memory 2" /></figure>
-        <figure class="polaroid"><img src="./photo3.webp" alt="Memory 3" /></figure>
+      <div class="polaroid-row polaroid-row-lg">
+        <figure class="polaroid polaroid-lg">
+          <button type="button" class="photo-open-btn" data-src="./photo1.webp" data-alt="Memory 1">
+            <img src="./photo1.webp" alt="Memory 1" />
+          </button>
+        </figure>
+        <figure class="polaroid polaroid-lg">
+          <button type="button" class="photo-open-btn" data-src="./photo2.webp" data-alt="Memory 2">
+            <img src="./photo2.webp" alt="Memory 2" />
+          </button>
+        </figure>
+        <figure class="polaroid polaroid-lg">
+          <button type="button" class="photo-open-btn" data-src="./photo3.webp" data-alt="Memory 3">
+            <img src="./photo3.webp" alt="Memory 3" />
+          </button>
+        </figure>
       </div>
     </section>
 
@@ -461,8 +513,6 @@
       </div>
     </section>
 
-    <hr class="divider" />
-
     <div class="audio-bar-wrap">
       <div style="width:100%;max-width:560px;">
         <iframe
@@ -478,7 +528,10 @@
       </div>
     </div>
 
-    <footer class="footer-note">MADE FOR LONGX / BIRTHDAY EDITION ★</footer>
+    <div id="photoLightbox" class="photo-lightbox" aria-hidden="true">
+      <button id="closeLightboxBtn" type="button" class="lightbox-close" aria-label="ปิดรูป">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+    </div>
   </main>
 
   <script>
@@ -517,563 +570,31 @@
         }
       });
 
-      const grid = document.getElementById("boardGrid");
-      const countEl = document.getElementById("wishCount");
-      const initialHTML = grid.innerHTML;
+      const lightbox = document.getElementById("photoLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const closeLightboxBtn = document.getElementById("closeLightboxBtn");
 
-      (async () => {
-        try {
-          const res = await fetch(API_URL, { cache: "no-store" });
-          const cards = await res.json();
-          if (!Array.isArray(cards)) return;
+      document.querySelectorAll(".photo-open-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lightboxImg.src = btn.dataset.src;
+          lightboxImg.alt = btn.dataset.alt || "Memory";
+          lightbox.classList.add("open");
+          lightbox.setAttribute("aria-hidden", "false");
+        });
+      });
 
-          grid.innerHTML = initialHTML;
-          const seen = new Set(
-            Array.from(grid.children).map((el) => (el.textContent || "").replace(/\s+/g, " ").trim())
-          );
-
-          cards.forEach((c, i) => {
-            if (!c || !c.message) return;
-            const sender = c.sender || "เพื่อนของคุณ";
-            const key = `${c.message} ${sender}`.replace(/\s+/g, " ").trim();
-            if (seen.has(key)) return;
-            seen.add(key);
-
-            const card = document.createElement("article");
-            card.className = "wish-card " + (c.paper === "paper-navy-oval" || i % 2 === 0 ? "navy" : "dots");
-
-            const tape = document.createElement("div");
-            tape.className = "wish-tape";
-
-            const head = document.createElement("div");
-            head.className = "wish-head";
-            head.textContent = "★ HAPPY BIRTHDAY LONGX";
-
-            const body = document.createElement("p");
-            body.className = "wish-body";
-            body.textContent = c.message;
-
-            const from = document.createElement("div");
-            from.className = "wish-from";
-            from.textContent = `— จาก ${sender}`;
-
-            card.append(tape, head, body, from);
-            grid.appendChild(card);
-          });
-
-          if (countEl) countEl.textContent = String(grid.children.length);
-        } catch (err) {
-          console.error("โหลดการ์ดจากชีตไม่สำเร็จ:", err);
-        }
-      })();
-    })();
-  </script>
-</body>
-</html>canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@400;500;600;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Kanit', 'Inter', sans-serif;
-      background: #CFE7FF;
-      color: #780101;
-      overflow-x: hidden;
-      position: relative;
-    }
-    .stars {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .star {
-      position: absolute;
-      color: rgba(120, 1, 1, 0.25);
-      animation: twinkle 3.6s ease-in-out infinite;
-      user-select: none;
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.25; transform: scale(0.85); }
-      50% { opacity: 0.9; transform: scale(1.15); }
-    }
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-    .hero-card {
-      position: relative;
-      background: #780101;
-      border: 1px solid rgba(120, 1, 1, 0.28);
-      border-radius: 22px;
-      padding: 36px 32px 32px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(120, 1, 1, 0.26);
-      color: #CFE7FF;
-    }
-    .hero-deco-circle-r {
-      position: absolute;
-      top: 46px;
-      right: -34px;
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      background: rgba(207, 231, 255, 0.16);
-      pointer-events: none;
-    }
-    .hero-deco-star {
-      position: absolute;
-      top: 108px;
-      right: 92px;
-      width: 58px;
-      height: 58px;
-      background: rgba(207, 231, 255, 0.24);
-      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
-      pointer-events: none;
-    }
-    .hero-deco-circle-l {
-      position: absolute;
-      left: -34px;
-      top: 56%;
-      transform: translateY(-50%);
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: rgba(207, 231, 255, 0.16);
-      pointer-events: none;
-    }
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(207, 231, 255, 0.82);
-      margin-bottom: 34px;
-    }
-    .hero-center {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-    }
-    .hero-sub-top {
-      font-size: 14px;
-      letter-spacing: 0.35em;
-      color: rgba(207, 231, 255, 0.9);
-      margin-bottom: 8px;
-    }
-    .hero-title {
-      margin: 0;
-      font-size: clamp(44px, 8vw, 76px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1.02;
-      color: #CFE7FF;
-    }
-    .hero-name {
-      margin-top: 18px;
-      font-size: clamp(20px, 3.2vw, 30px);
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      color: #ffffff;
-    }
-    .hero-quote {
-      margin-top: 24px;
-      font-size: 14px;
-      color: rgba(207, 231, 255, 0.88);
-    }
-    .hero-date {
-      margin-top: 10px;
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      color: rgba(207, 231, 255, 0.72);
-    }
-    .cd-grid {
-      margin: 28px auto 26px;
-      max-width: 540px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-    .cd-box {
-      background: #CFE7FF;
-      color: #780101;
-      border-radius: 8px;
-      padding: 20px 8px 16px;
-    }
-    .cd-num {
-      font-size: clamp(26px, 4vw, 38px);
-      font-weight: 700;
-      line-height: 1.05;
-      color: #780101;
-    }
-    .cd-lbl {
-      margin-top: 6px;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: rgba(120, 1, 1, 0.78);
-    }
-    .cake-icon {
-      font-size: 44px;
-      line-height: 1;
-      margin-top: 4px;
-    }
-    .section-block {
-      margin-top: 64px;
-    }
-    .section-kicker {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      color: rgba(120, 1, 1, 0.68);
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .section-heading {
-      margin: 0 0 22px;
-      font-size: clamp(26px, 4vw, 36px);
-      font-weight: 800;
-      color: #780101;
-    }
-    .panel-navy {
-      background: #780101;
-      border-radius: 14px;
-      padding: 26px 28px;
-      color: #CFE7FF;
-      box-shadow: 0 14px 32px rgba(120, 1, 1, 0.2);
-    }
-    .divider {
-      border: 0;
-      border-top: 1px solid rgba(120, 1, 1, 0.2);
-      margin: 56px 0 0;
-    }
-    .memories-sub {
-      margin: -12px 0 22px;
-      font-size: 13px;
-      color: rgba(120, 1, 1, 0.78);
-    }
-    .polaroid-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-    .polaroid {
-      background: #ffffff;
-      padding: 10px 10px 26px;
-      box-shadow: 0 16px 32px rgba(120, 1, 1, 0.22);
-      overflow: hidden;
-    }
-    .polaroid:nth-child(1) { transform: rotate(-1.5deg); }
-    .polaroid:nth-child(2) { transform: rotate(0.8deg); }
-    .polaroid:nth-child(3) { transform: rotate(1.8deg); }
-    .polaroid img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
-      background: #CFE7FF;
-    }
-    .surprise-box {
-      background: #780101;
-      border-radius: 14px;
-      padding: 26px 28px;
-      color: #CFE7FF;
-      box-shadow: 0 14px 32px rgba(120, 1, 1, 0.2);
-    }
-    .gift-icon {
-      font-size: 46px;
-      line-height: 1;
-      margin-bottom: 16px;
-    }
-    .surprise-note {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: #CFE7FF;
-      display: none;
-    }
-    .surprise-note.open { display: block; }
-    .open-surprise-btn {
-      background: #CFE7FF;
-      color: #780101;
-      border: 0;
-      border-radius: 6px;
-      padding: 11px 22px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .open-surprise-btn:hover { background: #ffffff; }
-    .board-title-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-    .board-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 999px;
-      background: #780101;
-      color: #CFE7FF;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .board-grid {
-      margin-top: 22px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 22px;
-    }
-    .wish-card {
-      position: relative;
-      border-radius: 16px;
-      padding: 34px 24px 24px;
-      min-height: 220px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-family: 'Mali', cursive;
-      box-shadow: 0 16px 36px rgba(120, 1, 1, 0.18);
-    }
-    .wish-tape {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-1.5deg);
-      width: 96px;
-      height: 22px;
-      border-radius: 3px;
-    }
-    .wish-card.navy {
-      background: #780101;
-      color: #CFE7FF;
-      border: 1px solid rgba(120, 1, 1, 0.35);
-    }
-    .wish-card.navy .wish-tape {
-      background: repeating-linear-gradient(-45deg, #CFE7FF, #CFE7FF 7px, #9ec9f2 7px, #9ec9f2 14px);
-    }
-    .wish-card.dots {
-      background-color: #ffffff;
-      background-image: radial-gradient(rgba(120, 1, 1, 0.16) 2px, transparent 2px);
-      background-size: 22px 22px;
-      color: #780101;
-      border: 1px solid rgba(120, 1, 1, 0.22);
-    }
-    .wish-card.dots .wish-tape {
-      background: repeating-linear-gradient(-45deg, #780101, #780101 7px, #520101 7px, #520101 14px);
-    }
-    .wish-head {
-      text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      opacity: 0.85;
-    }
-    .wish-body {
-      margin: 18px 0;
-      text-align: center;
-      font-size: 18px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .wish-from {
-      text-align: center;
-      font-size: 13px;
-      opacity: 0.85;
-    }
-    .audio-bar-wrap {
-      margin-top: 48px;
-      display: flex;
-      justify-content: center;
-      width: 100%;
-    }
-    .footer-note {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      color: rgba(120, 1, 1, 0.7);
-      text-transform: uppercase;
-    }
-    @media (max-width: 720px) {
-      .cd-grid { gap: 8px; }
-      .polaroid-row { grid-template-columns: 1fr; }
-      .polaroid:nth-child(n) { transform: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="stars" id="starsLayer" aria-hidden="true"></div>
-
-  <main class="wrap">
-    <section class="hero-card">
-      <div class="hero-deco-circle-r" aria-hidden="true"></div>
-      <div class="hero-deco-star" aria-hidden="true"></div>
-      <div class="hero-deco-circle-l" aria-hidden="true"></div>
-
-      <div class="hero-top">
-        <span>LONGX / 03 JANUARY</span>
-        <span>VOL. 01 — BIRTHDAY</span>
-      </div>
-
-      <div class="hero-center">
-        <div class="hero-sub-top">H A P P Y</div>
-        <h1 class="hero-title">BIRTHDAY</h1>
-        <div class="hero-name">LONGX INSOM</div>
-        <p class="hero-quote">Another year, another great story.</p>
-        <div class="hero-date">3 JANUARY · THE SPECIAL DAY</div>
-
-        <div class="cd-grid">
-          <div class="cd-box">
-            <div class="cd-num" id="cdDays">02</div>
-            <div class="cd-lbl">DAYS</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-num" id="cdHours">03</div>
-            <div class="cd-lbl">HOURS</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-num" id="cdMin">12</div>
-            <div class="cd-lbl">MIN</div>
-          </div>
-          <div class="cd-box">
-            <div class="cd-num" id="cdSec">58</div>
-            <div class="cd-lbl">SEC</div>
-          </div>
-        </div>
-
-        <div class="cake-icon" aria-hidden="true">🎂</div>
-      </div>
-    </section>
-
-    <section class="section-block">
-      <div class="section-kicker">01 / A LITTLE MESSAGE</div>
-      <h2 class="section-heading">FOR YOU ★</h2>
-      <div class="panel-navy">
-        <p style="margin:0 0 12px;font-weight:700;">Happy Birthday, LongX.</p>
-        <p style="margin:0 0 12px;">ขอให้ปีนี้เป็นอีกปีที่ดี ได้ทำในสิ่งที่ชอบ เจอแต่เรื่องดี ๆ และมีรอยยิ้มเยอะ ๆ ในทุกวัน</p>
-        <p style="margin:0;">Enjoy your day. ★</p>
-      </div>
-    </section>
-
-    <hr class="divider" />
-
-    <section class="section-block">
-      <div class="section-kicker">02 / MEMORIES</div>
-      <h2 class="section-heading">OUR MEMORIES</h2>
-      <p class="memories-sub">พื้นที่สำหรับรูปความทรงจำ — เพิ่มรูปทีหลังได้</p>
-      <div class="polaroid-row">
-        <figure class="polaroid"><img src="./images/photo1.webp" alt="Memory 1" /></figure>
-        <figure class="polaroid"><img src="./images/photo2.webp" alt="Memory 2" /></figure>
-        <figure class="polaroid"><img src="./images/photo3.webp" alt="Memory 3" /></figure>
-      </div>
-    </section>
-
-    <hr class="divider" />
-
-    <section class="section-block">
-      <div class="section-kicker">03 / ONE MORE THING</div>
-      <h2 class="section-heading">THE SURPRISE</h2>
-      <div class="surprise-box">
-        <div class="gift-icon" aria-hidden="true">🎁</div>
-        <p id="surpriseNote" class="surprise-note">หลับตาแล้วนับ 1-100</p>
-        <button id="openSurpriseBtn" type="button" class="open-surprise-btn">OPEN SURPRISE</button>
-      </div>
-    </section>
-
-    <hr class="divider" />
-
-    <section class="section-block">
-      <div class="section-kicker">04 / BIRTHDAY BOARD</div>
-      <div class="board-title-row">
-        <h2 class="section-heading" style="margin:0;">บอร์ดการ์ดอวยพร LongX</h2>
-        <span id="wishCount" class="board-badge">2</span>
-      </div>
-      <p class="memories-sub">รวมคำอวยพรทั้งหมดที่เพื่อนๆ ส่งมาให้</p>
-
-      <div id="boardGrid" class="board-grid">
-        <article class="wish-card navy">
-          <div class="wish-tape"></div>
-          <div class="wish-head">★ HAPPY BIRTHDAY LONGX</div>
-          <p class="wish-body">BDX! ดูแลตัวเองดีๆ ✨</p>
-          <div class="wish-from">— จาก BLUE 🌙</div>
-        </article>
-        <article class="wish-card dots">
-          <div class="wish-tape"></div>
-          <div class="wish-head">★ HAPPY BIRTHDAY LONGX</div>
-          <p class="wish-body">ดีงับ ระบบเทสกำลังทดสอบ</p>
-          <div class="wish-from">— จาก เอิกเอิกเอิก</div>
-        </article>
-      </div>
-    </section>
-
-    <hr class="divider" />
-
-    <div class="audio-bar-wrap">
-      <div style="width:100%;max-width:560px;">
-        <iframe
-          style="border-radius:16px;box-shadow:0 12px 32px rgba(120,1,1,0.18);"
-          src="https://open.spotify.com/embed/track/736PP5LTtREkDgktNmX3Gu?utm_source=generator"
-          width="100%"
-          height="152"
-          frameBorder="0"
-          allowfullscreen=""
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy">
-        </iframe>
-      </div>
-    </div>
-
-    <footer class="footer-note">MADE FOR LONGX / BIRTHDAY EDITION ★</footer>
-  </main>
-
-  <script>
-    (() => {
-      const API_URL = "https://script.google.com/macros/s/AKfycbxfk3e9BRC1Clt10HAwBqvZyiYwHLZCpWFnmGhaParh38CTC4GYJTtncNfBjDKPPF12Uw/exec";
-
-      const starsLayer = document.getElementById("starsLayer");
-      const glyphs = ["✦", "★", "·"];
-      for (let i = 0; i < 42; i++) {
-        const s = document.createElement("span");
-        s.className = "star";
-        s.textContent = glyphs[i % glyphs.length];
-        s.style.left = Math.random() * 100 + "%";
-        s.style.top = Math.random() * 100 + "%";
-        s.style.fontSize = (10 + Math.random() * 11) + "px";
-        starsLayer.appendChild(s);
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        lightbox.setAttribute("aria-hidden", "true");
+        lightboxImg.src = "";
       }
 
-      const target = new Date("2027-01-03T00:00:00+07:00").getTime();
-      const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
-      function tick() {
-        const diff = target - Date.now();
-        if (diff <= 0) return;
-        document.getElementById("cdDays").textContent = pad(diff / 86400000);
-        document.getElementById("cdHours").textContent = pad((diff / 3600000) % 24);
-        document.getElementById("cdMin").textContent = pad((diff / 60000) % 60);
-        document.getElementById("cdSec").textContent = pad((diff / 1000) % 60);
-      }
-      tick();
-      setInterval(tick, 1000);
-
-      document.getElementById("openSurpriseBtn").addEventListener("click", () => {
-        document.getElementById("surpriseNote").classList.add("open");
-        if (typeof confetti === "function") {
-          confetti({ particleCount: 80, spread: 70, origin: { y: 0.65 } });
-        }
+      closeLightboxBtn.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
       });
 
       const grid = document.getElementById("boardGrid");
